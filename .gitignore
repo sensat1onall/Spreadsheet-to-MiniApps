@@ -1,0 +1,13 @@
+# The owner's real data: never published
+data/
+*.csv
+!tests/**/*.csv
+
+# Working notes and the original design/plan, which quote real loads
+.superpowers/
+docs/2026-12-01-truck-stats-miniapp-design.md
+docs/superpowers/plans/2026-12-01-truck-stats-miniapp.md
+
+# Local settings
+.claude/settings.local.json
+node_modules/

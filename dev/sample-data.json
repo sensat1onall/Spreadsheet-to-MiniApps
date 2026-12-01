@@ -1,0 +1,483 @@
+{
+  "status": "ok",
+  "generatedAt": "2026-12-01T18:39:44.754Z",
+  "settings": {
+    "targetRpm": 2.5,
+    "contact": "@dispatcher"
+  },
+  "trucks": [
+    {
+      "id": "101",
+      "driver": "JOHN SMITH",
+      "feePct": 2.5
+    },
+    {
+      "id": "202",
+      "driver": "MARIA LOPEZ",
+      "feePct": 2.5
+    }
+  ],
+  "weeks": [
+    {
+      "key": "2026-03-30",
+      "label": "30march - 5aprel",
+      "start": "2026-03-30",
+      "end": "2026-04-05",
+      "order": 0
+    },
+    {
+      "key": "2026-04-06",
+      "label": "6 - 12 aprel",
+      "start": "2026-04-06",
+      "end": "2026-04-12",
+      "order": 1
+    }
+  ],
+  "loads": [
+    {
+      "weekKey": "2026-03-30",
+      "truck": "101",
+      "driver": "JOHN SMITH",
+      "broker": "ACME FREIGHT",
+      "loadNo": "AF10001",
+      "dates": "30 - 31",
+      "delivered": "2026-03-31",
+      "month": "2026-03",
+      "lane": [
+        "MO",
+        "TX"
+      ],
+      "dh": 10,
+      "loaded": 890,
+      "rate": 2700,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 6,
+        "col": 2
+      },
+      "cells": [
+        "ACME FREIGHT",
+        "AF10001",
+        "30 - 31",
+        "MO - TX",
+        "10",
+        "890",
+        "$2,700.00"
+      ]
+    },
+    {
+      "weekKey": "2026-03-30",
+      "truck": "101",
+      "driver": "JOHN SMITH",
+      "broker": "BLUE LINE",
+      "loadNo": "BL-0000123-01",
+      "dates": "1 - 2",
+      "delivered": "2026-04-02",
+      "month": "2026-04",
+      "lane": [
+        "TX",
+        "IN"
+      ],
+      "dh": 100,
+      "loaded": 1000,
+      "rate": 3300,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 7,
+        "col": 2
+      },
+      "cells": [
+        "BLUE LINE",
+        "BL-0000123-01",
+        "1 - 2",
+        "TX - IN",
+        "100",
+        "1000",
+        "$3,300.00"
+      ]
+    },
+    {
+      "weekKey": "2026-03-30",
+      "truck": "101",
+      "driver": "JOHN SMITH",
+      "broker": "K&K",
+      "loadNo": "70001",
+      "dates": "2 - 3",
+      "delivered": "2026-04-03",
+      "month": "2026-04",
+      "lane": [
+        "KY",
+        "PA"
+      ],
+      "dh": 100,
+      "loaded": 400,
+      "rate": 2000,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 8,
+        "col": 2
+      },
+      "cells": [
+        "K&K",
+        "70001",
+        "2 - 3",
+        "KY - PA",
+        "100",
+        "400",
+        "$2,000.00"
+      ]
+    },
+    {
+      "weekKey": "2026-03-30",
+      "truck": "202",
+      "driver": "MARIA LOPEZ",
+      "broker": "DELTA HAUL",
+      "loadNo": "3000001",
+      "dates": "2 - 3",
+      "delivered": "2026-04-03",
+      "month": "2026-04",
+      "lane": [
+        "IN",
+        "NC",
+        "IN"
+      ],
+      "dh": 0,
+      "loaded": 1200,
+      "rate": 3000,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 6,
+        "col": 11
+      },
+      "cells": [
+        "DELTA HAUL",
+        "3000001",
+        "2 - 3",
+        "IN - NC - IN",
+        "0",
+        "1200",
+        "$3,000.00"
+      ]
+    },
+    {
+      "weekKey": "2026-03-30",
+      "truck": "202",
+      "driver": "MARIA LOPEZ",
+      "broker": "ELMWOOD LOGISTICS",
+      "loadNo": "3000002",
+      "dates": "4 - 5",
+      "delivered": "2026-04-05",
+      "month": "2026-04",
+      "lane": [
+        "IL",
+        "KY"
+      ],
+      "dh": 100,
+      "loaded": 300,
+      "rate": 1000,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 7,
+        "col": 11
+      },
+      "cells": [
+        "ELMWOOD LOGISTICS",
+        "3000002",
+        "4 - 5",
+        "IL - KY",
+        "100",
+        "300",
+        "$1,000.00"
+      ]
+    },
+    {
+      "weekKey": "2026-04-06",
+      "truck": "101",
+      "driver": "JOHN SMITH",
+      "broker": "FOXTROT",
+      "loadNo": "400001",
+      "dates": "6 - 7",
+      "delivered": "2026-04-07",
+      "month": "2026-04",
+      "lane": [
+        "MD",
+        "TN"
+      ],
+      "dh": 200,
+      "loaded": 1000,
+      "rate": 3000,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 19,
+        "col": 2
+      },
+      "cells": [
+        "FOXTROT",
+        "400001",
+        "6 - 7",
+        "MD - TN",
+        "200",
+        "1000",
+        "$3,000.00"
+      ]
+    },
+    {
+      "weekKey": "2026-04-06",
+      "truck": "101",
+      "driver": "JOHN SMITH",
+      "broker": "GAMMA",
+      "loadNo": "400002",
+      "dates": "8 - 8",
+      "delivered": "2026-04-08",
+      "month": "2026-04",
+      "lane": [
+        "MS",
+        "TX"
+      ],
+      "dh": 200,
+      "loaded": 400,
+      "rate": 1500,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 20,
+        "col": 2
+      },
+      "cells": [
+        "GAMMA",
+        "400002",
+        "8 - 8",
+        "MS - TX",
+        "200",
+        "400",
+        "$1,500.00"
+      ]
+    },
+    {
+      "weekKey": "2026-04-06",
+      "truck": "101",
+      "driver": "JOHN SMITH",
+      "broker": "HOTEL",
+      "loadNo": "400003",
+      "dates": "9- 10",
+      "delivered": "2026-04-10",
+      "month": "2026-04",
+      "lane": [
+        "TX",
+        "FL"
+      ],
+      "dh": 120,
+      "loaded": 1080,
+      "rate": 3600,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 21,
+        "col": 2
+      },
+      "cells": [
+        "HOTEL",
+        "400003",
+        "9- 10",
+        "TX - FL",
+        "120",
+        "1080",
+        "$3,600.00"
+      ]
+    },
+    {
+      "weekKey": "2026-04-06",
+      "truck": "101",
+      "driver": "JOHN SMITH",
+      "broker": "HOTEL",
+      "loadNo": "400004",
+      "dates": "10 - 13",
+      "delivered": "2026-04-13",
+      "month": "2026-04",
+      "lane": [
+        "FL",
+        "TX"
+      ],
+      "dh": 0,
+      "loaded": 1000,
+      "rate": 2100,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 22,
+        "col": 2
+      },
+      "cells": [
+        "HOTEL",
+        "400004",
+        "10 - 13",
+        "FL - TX",
+        "0",
+        "1000",
+        "$2,100.00"
+      ]
+    },
+    {
+      "weekKey": "2026-04-06",
+      "truck": "202",
+      "driver": "MARIA LOPEZ",
+      "broker": "INDIA",
+      "loadNo": "500001",
+      "dates": "6 - 7",
+      "delivered": "2026-04-07",
+      "month": "2026-04",
+      "lane": [
+        "KY",
+        "GA"
+      ],
+      "dh": 100,
+      "loaded": 400,
+      "rate": 2500,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 19,
+        "col": 11
+      },
+      "cells": [
+        "INDIA",
+        "500001",
+        "6 - 7",
+        "KY - GA",
+        "100",
+        "400",
+        "$2,500.00"
+      ]
+    },
+    {
+      "weekKey": "2026-04-06",
+      "truck": "202",
+      "driver": "MARIA LOPEZ",
+      "broker": "JULIET",
+      "loadNo": "31111-22222",
+      "dates": "7 - 8",
+      "delivered": "2026-04-08",
+      "month": "2026-04",
+      "lane": [
+        "GA",
+        "TX"
+      ],
+      "dh": 50,
+      "loaded": 850,
+      "rate": 1800,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 20,
+        "col": 11
+      },
+      "cells": [
+        "JULIET",
+        "31111-22222",
+        "7 - 8",
+        "GA - TX",
+        "50",
+        "850",
+        "$1,800.00"
+      ]
+    },
+    {
+      "weekKey": "2026-04-06",
+      "truck": "202",
+      "driver": "MARIA LOPEZ",
+      "broker": "KILO",
+      "loadNo": "500003",
+      "dates": "8 - 10",
+      "delivered": "2026-04-10",
+      "month": "2026-04",
+      "lane": [
+        "TX",
+        "GA",
+        "TX"
+      ],
+      "dh": 50,
+      "loaded": 1650,
+      "rate": 3400,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 21,
+        "col": 11
+      },
+      "cells": [
+        "KILO",
+        "500003",
+        "8 - 10",
+        "TX - GA - TX",
+        "50",
+        "1650",
+        "$3,400.00"
+      ]
+    },
+    {
+      "weekKey": "2026-04-06",
+      "truck": "202",
+      "driver": "MARIA LOPEZ",
+      "broker": "KILO",
+      "loadNo": "500004",
+      "dates": "10 - 11",
+      "delivered": "2026-04-11",
+      "month": "2026-04",
+      "lane": [
+        "TX",
+        "GA",
+        "TX"
+      ],
+      "dh": 0,
+      "loaded": 1700,
+      "rate": 3400,
+      "ref": {
+        "tab": "Sheet2",
+        "row": 22,
+        "col": 11
+      },
+      "cells": [
+        "KILO",
+        "500004",
+        "10 - 11",
+        "TX - GA - TX",
+        "0",
+        "1700",
+        "$3,400.00"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "tab": "Sheet2",
+      "headerRow": 5,
+      "col": 2,
+      "weekKey": "2026-03-30",
+      "truck": "101",
+      "driver": "JOHN SMITH",
+      "emptyRows": 4
+    },
+    {
+      "tab": "Sheet2",
+      "headerRow": 5,
+      "col": 11,
+      "weekKey": "2026-03-30",
+      "truck": "202",
+      "driver": "MARIA LOPEZ",
+      "emptyRows": 5
+    },
+    {
+      "tab": "Sheet2",
+      "headerRow": 18,
+      "col": 2,
+      "weekKey": "2026-04-06",
+      "truck": "101",
+      "driver": "JOHN SMITH",
+      "emptyRows": 3
+    },
+    {
+      "tab": "Sheet2",
+      "headerRow": 18,
+      "col": 11,
+      "weekKey": "2026-04-06",
+      "truck": "202",
+      "driver": "MARIA LOPEZ",
+      "emptyRows": 3
+    }
+  ],
+  "warnings": []
+}
