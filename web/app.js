@@ -237,7 +237,8 @@
 
   function loadScreen(v) {
     var ds = state.data;
-    var l = ds.loads[v.index];
+    var index = Edits.findLoad(ds, v.ref, v.cells);
+    var l = ds.loads[index];
     if (!l) return empty("This load is no longer in the sheet.");
     var week = Stats.weekMap(ds)[l.weekKey];
     var s = Stats.summarize([l], fees());
@@ -259,8 +260,8 @@
       ["Dispatch fee", esc(noRate ? "—" : Fmt.cents(s.fee))]
     ];
     var actions = canEdit() && l.ref
-      ? '<div class="actions"><button class="btn" data-action="edit-load" data-index="' + v.index + '">Edit</button>' +
-        '<button class="btn danger" data-action="delete-load" data-index="' + v.index + '"' + (v.busy ? " disabled" : "") + ">Delete</button></div>" +
+      ? '<div class="actions"><button class="btn" data-action="edit-load" data-index="' + index + '"' + (v.busy ? " disabled" : "") + ">Edit</button>" +
+        '<button class="btn danger" data-action="delete-load" data-index="' + index + '"' + (v.busy ? " disabled" : "") + ">Delete</button></div>" +
         (v.error ? '<p class="form-error">' + esc(v.error) + "</p>" : "")
       : "";
     return '<dl class="details">' + rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl>" + actions;
@@ -490,7 +491,7 @@
       freshData(res);
       for (var i = 0; i < popCount; i++) state.stack.pop();
       state.stack = state.stack.filter(function (s) {
-        return s.view !== "load" || !!state.data.loads[s.index];
+        return s.view !== "load" || Edits.findLoad(state.data, s.ref, s.cells) >= 0;
       });
       render();
       showToast("Saved");
@@ -565,7 +566,8 @@
     } else if (action === "open-truck") {
       push({ view: "truck", truck: attr("data-truck"), weekKey: attr("data-week") });
     } else if (action === "open-load") {
-      push({ view: "load", index: Number(attr("data-index")) });
+      var picked = state.data.loads[Number(attr("data-index"))];
+      if (picked) push({ view: "load", ref: picked.ref, cells: picked.cells });
     } else if (action === "back") {
       pop();
     } else if (action === "refresh" || action === "retry") {
@@ -599,7 +601,7 @@
       var week = Stats.weekMap(state.data)[attr("data-week")];
       if (block) {
         push({ view: "edit", mode: "add", truck: block.truck, weekText: week ? weekLabel(week) : "",
-          block: { tab: block.tab, headerRow: block.headerRow, col: block.col },
+          block: { tab: block.tab, headerRow: block.headerRow, col: block.col, truck: block.truck, label: block.label },
           form: { broker: "", loadNo: "", dates: "", lane: "", dh: "", loaded: "", rate: "" }, error: "", busy: false });
       }
     } else if (action === "save-load") {
@@ -619,7 +621,7 @@
       freshData(res);
       state.stack = state.stack.filter(function (v) {
         if (v.view === "truck") return res.trucks.some(function (t) { return t.id === v.truck; });
-        if (v.view === "load") return !!res.loads[v.index];
+        if (v.view === "load") return Edits.findLoad(res, v.ref, v.cells) >= 0;
         return v.view !== "edit";
       });
       render();

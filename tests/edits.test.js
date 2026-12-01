@@ -52,7 +52,7 @@ test("row that became TOTAL or blank is refused", () => {
 });
 
 test("add uses the block's first empty row, or says it's full", () => {
-  const add = { op: "add", block: { tab: "Sheet2", headerRow: 5, col: 2 } };
+  const add = { op: "add", block: { tab: "Sheet2", headerRow: 5, col: 2, truck: "101", label: "30march - 5aprel" } };
   eq(ctx.planEdit(makeSampleGrid(), add), { row: 9, col: 2, before: ["", "", "", "", "", "", ""], truck: "101", weekLabel: "30march - 5aprel" });
   const g = makeSampleGrid();
   ["B9", "B10", "B11", "B12"].forEach((c) => put(g, c, "X"));
@@ -65,7 +65,37 @@ test("valuesToCells and changeLogRow", () => {
   eq(after, ["ZULU", "", "1 - 2", "TX - OK", "0", "500", "1000"]);
   const row = ctx.changeLogRow("2026-12-01 10:00", { id: 111, name: "A" }, "update", "Sheet2", 6, "101", "30march - 5aprel", ACME, after);
   eq(row.length, 10);
-  eq(row.slice(0, 8), ["2026-12-01 10:00", "111", "A", "update", "Sheet2", 6, "101", "30march - 5aprel"]);
-  eq(row[8], ACME.join(" | "));
+  eq(row.slice(0, 8), ["2026-12-01 10:00", "'111", "'A", "update", "'Sheet2", 6, "'101", "'30march - 5aprel"]);
+  eq(row[8], "'" + ACME.join(" | "));
   eq(ctx.changeLogRow("t", { id: 1, name: "B" }, "delete", "S", 6, "101", "w", ACME, null)[9], "");
+});
+
+test("safeCellText keeps anything that looks like a formula as text", () => {
+  eq(["=IMAGE(\"x\")", "+998 90", "-=Ali=-", "@me", "Ali", "", "6 - 7"].map(ctx.safeCellText),
+     ["'=IMAGE(\"x\")", "'+998 90", "'-=Ali=-", "'@me", "Ali", "", "6 - 7"]);
+});
+
+test("change log text is stored exactly as typed", () => {
+  const row = ctx.changeLogRow("2026-12-01 10:00", { id: 111, name: "=EVIL()" }, "update", "Sheet2", 6, "101", "3-9 august",
+    ["=SUM(A1)", "+1", "", "--", "10", "890", "$2,700.00"], ["X", "", "", "", "", "", ""]);
+  eq(row.slice(0, 8), ["2026-12-01 10:00", "'111", "'=EVIL()", "update", "'Sheet2", 6, "'101", "'3-9 august"]);
+  eq(row[8], "'=SUM(A1) | +1 |  | -- | 10 | 890 | $2,700.00");
+});
+
+test("add is refused when the block at that spot is another truck or week now", () => {
+  const add = { op: "add", block: { tab: "Sheet2", headerRow: 18, col: 2, truck: "101", label: "6 - 12 aprel" } };
+  eq(ctx.planEdit(makeSampleGrid(), add).row, 23); // loads in rows 19–22
+  const shifted = makeSampleGrid();
+  shifted.splice(0, 0, ...Array.from({ length: 13 }, () => Array(shifted[0].length).fill("")));
+  eq(ctx.planEdit(shifted, add), { error: "NOT_A_LOAD_ROW" });
+  eq(ctx.planEdit(makeSampleGrid(), { op: "add", block: { tab: "Sheet2", headerRow: 18, col: 2, truck: "202", label: "6 - 12 aprel" } }),
+     { error: "NOT_A_LOAD_ROW" });
+  eq(ctx.planEdit(makeSampleGrid(), { op: "add", block: { tab: "Sheet2", headerRow: 18, col: 2 } }), { error: "NOT_A_LOAD_ROW" });
+});
+
+test("add skips a row where something is already typed", () => {
+  const g = makeSampleGrid();
+  put(g, "D9", "3 - 4");
+  put(g, "F9", "150");
+  eq(ctx.planEdit(g, { op: "add", block: { tab: "Sheet2", headerRow: 5, col: 2, truck: "101", label: "30march - 5aprel" } }).row, 10);
 });

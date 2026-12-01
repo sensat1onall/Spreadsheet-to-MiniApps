@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "generatedAt": "2026-12-01T18:39:44.754Z",
+  "generatedAt": "2026-12-01T18:57:07.533Z",
   "settings": {
     "targetRpm": 2.5,
     "contact": "@dispatcher"
@@ -449,6 +449,7 @@
       "weekKey": "2026-03-30",
       "truck": "101",
       "driver": "JOHN SMITH",
+      "label": "30march - 5aprel",
       "emptyRows": 4
     },
     {
@@ -458,6 +459,7 @@
       "weekKey": "2026-03-30",
       "truck": "202",
       "driver": "MARIA LOPEZ",
+      "label": "30march - 5aprel",
       "emptyRows": 5
     },
     {
@@ -467,6 +469,7 @@
       "weekKey": "2026-04-06",
       "truck": "101",
       "driver": "JOHN SMITH",
+      "label": "6 - 12 aprel",
       "emptyRows": 3
     },
     {
@@ -476,6 +479,7 @@
       "weekKey": "2026-04-06",
       "truck": "202",
       "driver": "MARIA LOPEZ",
+      "label": "6 - 12 aprel",
       "emptyRows": 3
     }
   ],

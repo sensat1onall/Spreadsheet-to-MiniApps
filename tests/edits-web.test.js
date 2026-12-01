@@ -32,3 +32,22 @@ test("errorText gives the exact messages", () => {
   eq(Edits.errorText("BLOCK_FULL"), "This week is full — add a row in the sheet");
   eq(Edits.errorText("WHATEVER"), "Something went wrong on the server. Try again in a minute.");
 });
+
+test("findLoad follows a load by its sheet row, not its position in the list", () => {
+  const kk = ds.loads.find((l) => l.broker === "K&K");
+  const at = ds.loads.indexOf(kk);
+  eq(Edits.findLoad(ds, kk.ref, kk.cells), at);
+  const fewer = JSON.parse(JSON.stringify(ds));
+  fewer.loads.splice(0, 1);
+  eq(Edits.findLoad(fewer, kk.ref, kk.cells), at - 1);
+  const changed = JSON.parse(JSON.stringify(ds));
+  changed.loads[at].cells[6] = "$9,999.00";
+  eq(Edits.findLoad(changed, kk.ref, kk.cells), -1);
+  eq(Edits.findLoad(ds, null, kk.cells), -1);
+});
+
+test("the form reads a decimal comma the way the phone keyboard types it", () => {
+  eq(Edits.validate(Object.assign({}, blank, { broker: "X", rate: "1250,50", dh: "12,5" })).values.rate, 1250.5);
+  eq(Edits.validate(Object.assign({}, blank, { broker: "X", rate: "2,700" })).values.rate, 2700);
+  eq(Edits.validate(Object.assign({}, blank, { broker: "X", rate: "1,2,3" })).ok, false);
+});

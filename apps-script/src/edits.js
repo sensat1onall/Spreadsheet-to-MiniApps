@@ -64,6 +64,10 @@ function sameCells(current, expected) {
   return true;
 }
 
+function sameWeekText_(label) {
+  return label === null || label === undefined ? null : String(label).toLowerCase().replace(/\s+/g, " ").trim();
+}
+
 function rowCells_(grid, row0, col0) {
   return LOAD_CELL_OFFSETS.map(function (offset) { return rawCell_(grid, row0, col0 + offset); });
 }
@@ -81,10 +85,12 @@ function planEdit(grid, req) {
   if (req.op === "add") {
     var target = req.block || {};
     var block = blocks.filter(function (b) { return b.headerRow === target.headerRow - 1 && b.col === target.col - 1; })[0];
-    if (!block) return { error: "NOT_A_LOAD_ROW" };
-    var used = {};
-    block.loads.forEach(function (l) { used[l.row] = true; });
-    var free = block.loadRows.filter(function (r) { return !used[r]; })[0];
+    // The block must still be the same truck and week the page saw: rows may have moved since.
+    if (!block || splitTruck(block.titleText).id !== String(target.truck) ||
+        sameWeekText_(block.weekLabel) !== sameWeekText_(target.label)) {
+      return { error: "NOT_A_LOAD_ROW" };
+    }
+    var free = block.loadRows.filter(function (r) { return isBlankCells_(rowCells_(grid, r, block.col)); })[0];
     return free === undefined ? { error: "BLOCK_FULL" } : found(block, free + 1);
   }
   var ref = req.ref || {};
@@ -96,7 +102,19 @@ function planEdit(grid, req) {
   return sameCells(plan.before, req.expected) ? plan : { error: "CHANGED_SINCE_LOADED" };
 }
 
+// Text written with appendRow that starts with = + - @ would become a formula
+// (anyone can pick a Telegram name like =IMAGE(...)): a leading apostrophe keeps it text.
+function safeCellText(v) {
+  return typeof v === "string" && /^[=+\-@]/.test(v) ? "'" + v : v;
+}
+
+// The Change log keeps every text exactly as typed: an apostrophe in front stops
+// Sheets turning it into a formula, a date or a number.
+function logText_(v) {
+  return v === null || v === undefined || v === "" ? "" : "'" + String(v);
+}
+
 function changeLogRow(stamp, user, op, tab, row, truck, weekLabel, before, after) {
-  return [stamp, String(user.id), user.name, op, tab, row, truck, weekLabel,
-    (before || []).join(" | "), after ? after.join(" | ") : ""];
+  return [stamp, logText_(user.id), logText_(user.name), op, logText_(tab), row, logText_(truck), logText_(weekLabel),
+    logText_((before || []).join(" | ")), after ? logText_(after.join(" | ")) : ""];
 }

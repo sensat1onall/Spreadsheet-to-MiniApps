@@ -170,6 +170,10 @@ function spreadsheetFile_(job) {
         sheet.getRange(1, 1).setValue(job.title).setFontWeight("bold");
         top = 2;
       }
+      // New sheets are 1000 × 26: grow them first, or bigger tables throw.
+      var needRows = top + table.rows.length;
+      if (sheet.getMaxRows() < needRows) sheet.insertRowsAfter(sheet.getMaxRows(), needRows - sheet.getMaxRows());
+      if (sheet.getMaxColumns() < width) sheet.insertColumnsAfter(sheet.getMaxColumns(), width - sheet.getMaxColumns());
       if (table.rows.length) {
         // Formats first, so text like "6 - 7" stays text and ISO dates become dates.
         table.columns.forEach(function (c, j) {

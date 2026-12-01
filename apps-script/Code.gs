@@ -207,13 +207,23 @@ function normHeader_(s) {
   return String(s).toUpperCase().replace(/\s+/g, "");
 }
 
-// "$2,700.00" -> 2700, "2.50%" -> 2.5, "" / "#DIV/0!" -> null.
+// Commas: "2,700" and "1,234,567" are thousands; "1250,50" and "12,5" use a
+// decimal comma (phones set to Russian, Uzbek or Turkish type it); "1.250,50" too.
+function numberText_(s) {
+  var t = String(s).replace(/[$\s%]/g, "");
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return t.replace(/,/g, "");
+  if (/^-?\d+,\d+$/.test(t)) return t.replace(",", ".");
+  if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(t)) return t.replace(/\./g, "").replace(",", ".");
+  return t;
+}
+
+// "$2,700.00" -> 2700, "1250,50" -> 1250.5, "2.50%" -> 2.5, "" / "#DIV/0!" -> null.
 function parseNumber(text) {
   if (text == null) return null;
   if (typeof text === "number") return isFinite(text) ? text : null;
   var s = String(text).trim();
   if (!s || s.charAt(0) === "#") return null;
-  var cleaned = s.replace(/[$,\s%]/g, "");
+  var cleaned = numberText_(s);
   if (!/^-?\d*\.?\d+$/.test(cleaned)) return null;
   return Number(cleaned);
 }
@@ -264,6 +274,7 @@ function rawCell_(grid, r, c) {
 function readLoads_(grid, headerRow, col) {
   var loads = [];
   var loadRows = [];
+  var emptyRows = 0;
   var sheetTotal = { miles: null, rate: null };
   for (var i = 1; i <= MAX_LOAD_ROWS; i++) {
     var r = headerRow + i;
@@ -287,13 +298,19 @@ function readLoads_(grid, headerRow, col) {
       rate: parseNumber(cellText_(grid, r, col + 7))
     };
     if (isLoadRow_(load)) loads.push(load);
+    else if (isBlankCells_(load.cells)) emptyRows++;
   }
-  return { loads: loads, loadRows: loadRows, emptyRows: loadRows.length - loads.length, sheetTotal: sheetTotal };
+  return { loads: loads, loadRows: loadRows, emptyRows: emptyRows, sheetTotal: sheetTotal };
 }
 
 // A row counts as a load once it has a broker, a load number or a rate.
 function isLoadRow_(load) {
   return !!(load.broker || load.loadNo || load.rate !== null);
+}
+
+// Free for a new load only if none of the seven typed-in cells has anything in it.
+function isBlankCells_(cells) {
+  return cells.every(function (c) { return String(c).trim() === ""; });
 }
 
 // grid: 2-D array of display strings (row 0 = sheet row 1). Blocks come back
@@ -440,7 +457,7 @@ function buildDataset(tabs, opts) {
       }
       blocks.push({
         tab: row.tab, headerRow: block.headerRow + 1, col: block.col + 1,
-        weekKey: week.key, truck: truck.id, driver: truck.driver, emptyRows: block.emptyRows
+        weekKey: week.key, truck: truck.id, driver: truck.driver, label: block.weekLabel, emptyRows: block.emptyRows
       });
       block.loads.forEach(function (raw) {
         var delivered = week.start ? deliveryDate(raw.dates, week.start, week.end) : null;
@@ -645,6 +662,10 @@ function sameCells(current, expected) {
   return true;
 }
 
+function sameWeekText_(label) {
+  return label === null || label === undefined ? null : String(label).toLowerCase().replace(/\s+/g, " ").trim();
+}
+
 function rowCells_(grid, row0, col0) {
   return LOAD_CELL_OFFSETS.map(function (offset) { return rawCell_(grid, row0, col0 + offset); });
 }
@@ -662,10 +683,12 @@ function planEdit(grid, req) {
   if (req.op === "add") {
     var target = req.block || {};
     var block = blocks.filter(function (b) { return b.headerRow === target.headerRow - 1 && b.col === target.col - 1; })[0];
-    if (!block) return { error: "NOT_A_LOAD_ROW" };
-    var used = {};
-    block.loads.forEach(function (l) { used[l.row] = true; });
-    var free = block.loadRows.filter(function (r) { return !used[r]; })[0];
+    // The block must still be the same truck and week the page saw: rows may have moved since.
+    if (!block || splitTruck(block.titleText).id !== String(target.truck) ||
+        sameWeekText_(block.weekLabel) !== sameWeekText_(target.label)) {
+      return { error: "NOT_A_LOAD_ROW" };
+    }
+    var free = block.loadRows.filter(function (r) { return isBlankCells_(rowCells_(grid, r, block.col)); })[0];
     return free === undefined ? { error: "BLOCK_FULL" } : found(block, free + 1);
   }
   var ref = req.ref || {};
@@ -677,9 +700,21 @@ function planEdit(grid, req) {
   return sameCells(plan.before, req.expected) ? plan : { error: "CHANGED_SINCE_LOADED" };
 }
 
+// Text written with appendRow that starts with = + - @ would become a formula
+// (anyone can pick a Telegram name like =IMAGE(...)): a leading apostrophe keeps it text.
+function safeCellText(v) {
+  return typeof v === "string" && /^[=+\-@]/.test(v) ? "'" + v : v;
+}
+
+// The Change log keeps every text exactly as typed: an apostrophe in front stops
+// Sheets turning it into a formula, a date or a number.
+function logText_(v) {
+  return v === null || v === undefined || v === "" ? "" : "'" + String(v);
+}
+
 function changeLogRow(stamp, user, op, tab, row, truck, weekLabel, before, after) {
-  return [stamp, String(user.id), user.name, op, tab, row, truck, weekLabel,
-    (before || []).join(" | "), after ? after.join(" | ") : ""];
+  return [stamp, logText_(user.id), logText_(user.name), op, logText_(tab), row, logText_(truck), logText_(weekLabel),
+    logText_((before || []).join(" | ")), after ? logText_(after.join(" | ")) : ""];
 }
 
 // ===== exports.js =====
@@ -839,7 +874,10 @@ function handleRequest(body, env) {
   var notApproved = { status: "not_approved", name: name, contact: env.settings.contact || "" };
   var access = decideAccess(env.usersRows, user.id);
   if (access.kind === "new") {
-    return reply_(notApproved, { kind: "append", row: [String(user.id), name, user.username || "", false, env.nowISO, ""] });
+    return reply_(notApproved, {
+      kind: "append",
+      row: [String(user.id), safeCellText(name), safeCellText(user.username || ""), false, env.nowISO, ""]
+    });
   }
   if (access.kind !== "approved") return reply_(notApproved, null);
 
@@ -1094,6 +1132,10 @@ function spreadsheetFile_(job) {
         sheet.getRange(1, 1).setValue(job.title).setFontWeight("bold");
         top = 2;
       }
+      // New sheets are 1000 × 26: grow them first, or bigger tables throw.
+      var needRows = top + table.rows.length;
+      if (sheet.getMaxRows() < needRows) sheet.insertRowsAfter(sheet.getMaxRows(), needRows - sheet.getMaxRows());
+      if (sheet.getMaxColumns() < width) sheet.insertColumnsAfter(sheet.getMaxColumns(), width - sheet.getMaxColumns());
       if (table.rows.length) {
         // Formats first, so text like "6 - 7" stays text and ISO dates become dates.
         table.columns.forEach(function (c, j) {

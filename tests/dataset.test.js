@@ -70,7 +70,7 @@ test("loads and blocks carry 1-based sheet references", () => {
   eq(ds.loads[0].ref, { tab: "Sheet2", row: 6, col: 2 });
   eq(ds.loads[0].cells, ["ACME FREIGHT", "AF10001", "30 - 31", "MO - TX", "10", "890", "$2,700.00"]);
   eq(ds.blocks.length, 4);
-  eq(ds.blocks[0], { tab: "Sheet2", headerRow: 5, col: 2, weekKey: "2026-03-30", truck: "101", driver: "JOHN SMITH", emptyRows: 4 });
+  eq(ds.blocks[0], { tab: "Sheet2", headerRow: 5, col: 2, weekKey: "2026-03-30", truck: "101", driver: "JOHN SMITH", label: "30march - 5aprel", emptyRows: 4 });
 });
 
 test("empty block shown", () => {
@@ -78,7 +78,7 @@ test("empty block shown", () => {
   put(g, "T22", "");
   putBlock(g, "T", 17, "303 / NEW GUY", "6 - 12 aprel", [], ["0", "#DIV/0!", "$0.00"]);
   const ds = build(g);
-  eq(ds.blocks.find((b) => b.truck === "303"), { tab: "Sheet2", headerRow: 18, col: 20, weekKey: "2026-04-06", truck: "303", driver: "NEW GUY", emptyRows: 7 });
+  eq(ds.blocks.find((b) => b.truck === "303"), { tab: "Sheet2", headerRow: 18, col: 20, weekKey: "2026-04-06", truck: "303", driver: "NEW GUY", label: "6 - 12 aprel", emptyRows: 7 });
   eq(ds.trucks.some((t) => t.id === "303"), true);
   eq(ds.warnings, []);
 });

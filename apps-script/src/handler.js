@@ -18,7 +18,10 @@ function handleRequest(body, env) {
   var notApproved = { status: "not_approved", name: name, contact: env.settings.contact || "" };
   var access = decideAccess(env.usersRows, user.id);
   if (access.kind === "new") {
-    return reply_(notApproved, { kind: "append", row: [String(user.id), name, user.username || "", false, env.nowISO, ""] });
+    return reply_(notApproved, {
+      kind: "append",
+      row: [String(user.id), safeCellText(name), safeCellText(user.username || ""), false, env.nowISO, ""]
+    });
   }
   if (access.kind !== "approved") return reply_(notApproved, null);
 

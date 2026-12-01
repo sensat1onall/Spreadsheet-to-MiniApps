@@ -33,7 +33,12 @@ You do this once. It takes about 30–40 minutes. At the end, you and the people
 1. Click **Mini App → Set up app tabs**.
    - The first time, Google asks for permission. Click **Continue** and choose your account.
    - If you see "Google hasn't verified this app", click **Advanced → Go to … (unsafe) → Allow**. This warning appears because the script is your own, not a published app.
-   - Google lists what the script may do: see and edit your spreadsheets (to read your friend's sheet and save changes), connect to an external service (to send files through your bot), and create temporary files in your Drive (to make Excel and PDF files, which are moved to the trash right after).
+   - Google then lists what the script may do, in its own words. The lines sound broad; here is why each is there:
+     - *"See, edit, create, and delete all your Google Sheets spreadsheets"*: to read your friend's sheet, save changes made in the app, and keep the app's tabs in this control sheet.
+     - *"See, edit, create, and delete all of your Google Drive files"*: to make a temporary spreadsheet for each Excel or PDF download and move it to the trash right after.
+     - *"Connect to an external service"*: to talk to Telegram (sending files through your bot).
+     - *"Display and run third-party web content in prompts and sidebars…"*: for the **Mini App** menu and its pop-ups.
+   - The script runs only in your account and only does those things. Nobody else gets these permissions.
    - If nothing seems to happen after you allow it, click **Mini App → Set up app tabs** again.
 2. Four new tabs appear: **App Settings**, **App Users**, **Trucks** and **Change log**.
 3. Open your friend's sheet in another browser tab and copy its address from the address bar.

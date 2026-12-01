@@ -1,7 +1,7 @@
 // Talks to the Apps Script web app. Inside Telegram every request carries the
 // signed initData and is POSTed as text/plain (no CORS preflight).
 // Dev mode for local checks (never used inside Telegram):
-//   ?dev=1 sample data   &edit=1 lets you edit   &devfail=CODE makes edits/downloads fail with CODE
+//   ?dev=1 sample data (?dev=real: your own data from tools/make-sample-data.js --csv)   &edit=1 lets you edit   &devfail=CODE makes edits/downloads fail with CODE
 //   ?dev=outside | not_approved | network | <ERROR_CODE> show that state
 var Api = (function () {
   var devData = null;
@@ -49,8 +49,8 @@ var Api = (function () {
   // ---------- dev mode ----------
 
   function devLoad(mode) {
-    if (mode === "1") {
-      return fetch("../dev/sample-data.json")
+    if (mode === "1" || mode === "real") {
+      return fetch(mode === "real" ? "../dev/real-data.json" : "../dev/sample-data.json")
         .then(function (r) { return r.json(); })
         .then(function (d) {
           d.me = { canEdit: param("edit") === "1" };

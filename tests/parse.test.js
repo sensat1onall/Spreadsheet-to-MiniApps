@@ -67,3 +67,16 @@ test("raw cells keep spaces the trimmed fields drop", () => {
   const load = ctx.findBlocks(g)[0].loads[0];
   eq([load.cells[0], load.broker], [" ACME FREIGHT ", "ACME FREIGHT"]);
 });
+
+test("a partly typed row is not counted as empty", () => {
+  const g = makeSampleGrid();
+  put(g, "D9", "3 - 4");
+  put(g, "F9", "150");
+  const b = ctx.findBlocks(g)[0];
+  eq([b.loads.length, b.emptyRows], [3, 3]);
+});
+
+test("parseNumber reads a decimal comma as a decimal point", () => {
+  eq(["1250,50", "12,5", "2,700", "$2,700.00", "1.250,50", "1,234,567", "1,2,3", "1,25,0"].map(ctx.parseNumber),
+     [1250.5, 12.5, 2700, 2700, 1250.5, 1234567, null, null]);
+});

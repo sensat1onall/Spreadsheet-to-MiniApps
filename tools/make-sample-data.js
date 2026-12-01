@@ -1,7 +1,8 @@
-// Writes dev/sample-data.json — what the page shows in dev mode (?dev=1).
-// It holds the owner's real loads: keep it local, never upload dev/.
-//   node tools/make-sample-data.js                      (the screenshot's 4 weeks)
-//   node tools/make-sample-data.js --csv data/Sheet2.csv  (a real CSV download)
+// Builds the data the page shows in dev mode.
+//   node tools/make-sample-data.js
+//       -> dev/sample-data.json  (made-up fixture data; published; ?dev=1)
+//   node tools/make-sample-data.js --csv data/Sheet2.csv
+//       -> dev/real-data.json    (the owner's real loads; git-ignored, never published; ?dev=real)
 const fs = require("fs");
 const path = require("path");
 const { loadScripts, ROOT } = require("../tests/helpers/load");
@@ -22,8 +23,9 @@ function main() {
     JSON.parse(JSON.stringify(dataset))
   );
   fs.mkdirSync(path.join(ROOT, "dev"), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, "dev", "sample-data.json"), JSON.stringify(out, null, 2));
-  console.log(`wrote dev/sample-data.json: ${out.trucks.length} trucks, ${out.weeks.length} weeks, ${out.loads.length} loads, ${out.warnings.length} warnings`);
+  const name = fromCsv ? "real-data.json" : "sample-data.json";
+  fs.writeFileSync(path.join(ROOT, "dev", name), JSON.stringify(out, null, 2));
+  console.log(`wrote dev/${name}: ${out.trucks.length} trucks, ${out.weeks.length} weeks, ${out.loads.length} loads, ${out.warnings.length} warnings`);
 }
 
 main();

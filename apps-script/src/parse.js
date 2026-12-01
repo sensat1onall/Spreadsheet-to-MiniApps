@@ -18,13 +18,23 @@ function normHeader_(s) {
   return String(s).toUpperCase().replace(/\s+/g, "");
 }
 
-// "$2,700.00" -> 2700, "2.50%" -> 2.5, "" / "#DIV/0!" -> null.
+// Commas: "2,700" and "1,234,567" are thousands; "1250,50" and "12,5" use a
+// decimal comma (phones set to Russian, Uzbek or Turkish type it); "1.250,50" too.
+function numberText_(s) {
+  var t = String(s).replace(/[$\s%]/g, "");
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) return t.replace(/,/g, "");
+  if (/^-?\d+,\d+$/.test(t)) return t.replace(",", ".");
+  if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(t)) return t.replace(/\./g, "").replace(",", ".");
+  return t;
+}
+
+// "$2,700.00" -> 2700, "1250,50" -> 1250.5, "2.50%" -> 2.5, "" / "#DIV/0!" -> null.
 function parseNumber(text) {
   if (text == null) return null;
   if (typeof text === "number") return isFinite(text) ? text : null;
   var s = String(text).trim();
   if (!s || s.charAt(0) === "#") return null;
-  var cleaned = s.replace(/[$,\s%]/g, "");
+  var cleaned = numberText_(s);
   if (!/^-?\d*\.?\d+$/.test(cleaned)) return null;
   return Number(cleaned);
 }
@@ -75,6 +85,7 @@ function rawCell_(grid, r, c) {
 function readLoads_(grid, headerRow, col) {
   var loads = [];
   var loadRows = [];
+  var emptyRows = 0;
   var sheetTotal = { miles: null, rate: null };
   for (var i = 1; i <= MAX_LOAD_ROWS; i++) {
     var r = headerRow + i;
@@ -98,13 +109,19 @@ function readLoads_(grid, headerRow, col) {
       rate: parseNumber(cellText_(grid, r, col + 7))
     };
     if (isLoadRow_(load)) loads.push(load);
+    else if (isBlankCells_(load.cells)) emptyRows++;
   }
-  return { loads: loads, loadRows: loadRows, emptyRows: loadRows.length - loads.length, sheetTotal: sheetTotal };
+  return { loads: loads, loadRows: loadRows, emptyRows: emptyRows, sheetTotal: sheetTotal };
 }
 
 // A row counts as a load once it has a broker, a load number or a rate.
 function isLoadRow_(load) {
   return !!(load.broker || load.loadNo || load.rate !== null);
+}
+
+// Free for a new load only if none of the seven typed-in cells has anything in it.
+function isBlankCells_(cells) {
+  return cells.every(function (c) { return String(c).trim() === ""; });
 }
 
 // grid: 2-D array of display strings (row 0 = sheet row 1). Blocks come back

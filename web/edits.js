@@ -32,9 +32,13 @@ var Edits = (function () {
     };
   }
 
+  // Same reading as the script's parseNumber: "2,700" is thousands, "1250,50" a decimal comma.
   function toNumber(v) {
     if (typeof v === "number") return isFinite(v) ? v : NaN;
-    var s = String(v).replace(/[$,\s%]/g, "");
+    var s = String(v).replace(/[$\s%]/g, "");
+    if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
+    else if (/^-?\d+,\d+$/.test(s)) s = s.replace(",", ".");
+    else if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
     return /^-?\d*\.?\d+$/.test(s) ? Number(s) : NaN;
   }
 
@@ -60,10 +64,22 @@ var Edits = (function () {
     return { ok: true, values: out };
   }
 
+  // Where a load is in fresh data: same sheet cell AND the same seven cell values.
+  // -1 when it moved or changed, so a screen never silently shows another load.
+  function findLoad(ds, ref, cells) {
+    if (!ref || !cells) return -1;
+    for (var i = 0; i < ds.loads.length; i++) {
+      var l = ds.loads[i];
+      if (!l.ref || l.ref.tab !== ref.tab || l.ref.row !== ref.row || l.ref.col !== ref.col) continue;
+      return l.cells && l.cells.join("\u0000") === cells.join("\u0000") ? i : -1;
+    }
+    return -1;
+  }
+
   function errorText(code, message) {
     if (code === "BAD_VALUES" && message) return message;
     return MESSAGES[code] || FALLBACK;
   }
 
-  return { formFromLoad: formFromLoad, validate: validate, errorText: errorText };
+  return { formFromLoad: formFromLoad, validate: validate, errorText: errorText, findLoad: findLoad };
 })();

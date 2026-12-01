@@ -116,7 +116,7 @@ function buildDataset(tabs, opts) {
       }
       blocks.push({
         tab: row.tab, headerRow: block.headerRow + 1, col: block.col + 1,
-        weekKey: week.key, truck: truck.id, driver: truck.driver, emptyRows: block.emptyRows
+        weekKey: week.key, truck: truck.id, driver: truck.driver, label: block.weekLabel, emptyRows: block.emptyRows
       });
       block.loads.forEach(function (raw) {
         var delivered = week.start ? deliveryDate(raw.dates, week.start, week.end) : null;
